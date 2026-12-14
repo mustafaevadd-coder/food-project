@@ -35,4 +35,22 @@ module.exports = (db) => {
     as: "dish", foreignKey: "dish_id", targetKey: "dish_id",
     onDelete: "RESTRICT", onUpdate: "NO ACTION"
   });
+
+  // 3. Состав блюда и ингредиенты
+  db.dishes.hasMany(db.recipe_items, {
+    as: "recipeItems", foreignKey: "dish_id", sourceKey: "dish_id",
+    onDelete: "RESTRICT", onUpdate: "NO ACTION"
+  });
+  db.recipe_items.belongsTo(db.dishes, {
+    as: "dish", foreignKey: "dish_id", targetKey: "dish_id",
+    onDelete: "RESTRICT", onUpdate: "NO ACTION"
+  });
+  db.ingredients.hasMany(db.recipe_items, {
+    as: "recipeItems", foreignKey: "ingredient_id", sourceKey: "ingredient_id",
+    onDelete: "RESTRICT", onUpdate: "NO ACTION"
+  });
+  db.recipe_items.belongsTo(db.ingredients, {
+    as: "ingredient", foreignKey: "ingredient_id", targetKey: "ingredient_id",
+    onDelete: "RESTRICT", onUpdate: "NO ACTION"
+  });
 };
