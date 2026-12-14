@@ -1,7 +1,8 @@
 const cfg = require("../config/db.config");
 const Sequelize = require("sequelize");
 const sequelize = new Sequelize(cfg.DB, cfg.USER, cfg.PASSWORD, {
-  host: cfg.HOST, dialect: cfg.dialect, port: cfg.port, pool: cfg.pool
+  host: cfg.HOST, dialect: cfg.dialect, port: cfg.port, pool: cfg.pool,
+  define: { underscored: true }
 });
 const categories = require("./category.model")(sequelize, Sequelize);
 const restaurants = require("./restaurant.model")(sequelize, Sequelize);
