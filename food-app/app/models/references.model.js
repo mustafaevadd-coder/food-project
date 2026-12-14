@@ -1,0 +1,28 @@
+module.exports = (db) => {
+
+  // 1. Категории, блюда и рестораны
+  db.categories.hasMany(db.categories, {
+    as: "children", foreignKey: "parent_id", sourceKey: "category_id",
+    onDelete: "SET NULL", onUpdate: "NO ACTION"
+  });
+  db.categories.belongsTo(db.categories, {
+    as: "parent", foreignKey: "parent_id", targetKey: "category_id",
+    onDelete: "SET NULL", onUpdate: "NO ACTION"
+  });
+  db.categories.hasMany(db.dishes, {
+    as: "dishes", foreignKey: "category_id", sourceKey: "category_id",
+    onDelete: "RESTRICT", onUpdate: "NO ACTION"
+  });
+  db.dishes.belongsTo(db.categories, {
+    as: "category", foreignKey: "category_id", targetKey: "category_id",
+    onDelete: "RESTRICT", onUpdate: "NO ACTION"
+  });
+  db.restaurants.hasMany(db.dishes, {
+    as: "dishes", foreignKey: "restaurant_id", sourceKey: "restaurant_id",
+    onDelete: "RESTRICT", onUpdate: "NO ACTION"
+  });
+  db.dishes.belongsTo(db.restaurants, {
+    as: "restaurant", foreignKey: "restaurant_id", targetKey: "restaurant_id",
+    onDelete: "RESTRICT", onUpdate: "NO ACTION"
+  });
+};
