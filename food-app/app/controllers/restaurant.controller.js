@@ -1,4 +1,38 @@
 const db = require("../models");
 const makeCrud = require("./crud.controller");
+const controller = makeCrud(db.restaurants, db.Sequelize.Op);
+const { QueryTypes } = db.Sequelize;
 
-module.exports = makeCrud(db.restaurants, db.Sequelize.Op);
+function readId(req) {
+  const raw = req.params.id;
+  const id = Number(raw);
+  if (!/^\d+$/.test(String(raw)) || !Number.isInteger(id) ||
+      id < 1 || id > 2147483647) {
+    throw Object.assign(new Error("Invalid identifier."), { status: 400 });
+  }
+  return id;
+}
+
+function fail(res, error) {
+  return res.status(error.status || 500).json({
+    message: error.status ? error.message : "Internal error."
+  });
+}
+
+controller.getRestaurantDishes = async (req, res) => {
+  try {
+    const id = readId(req);
+    const rows = await db.sequelize.query(
+      "SELECT d.* FROM dishes d WHERE d.restaurant_id = :id ORDER BY d.dish_id",
+      {
+        replacements: { id },
+        model: db.dishes,
+        mapToModel: true,
+        type: QueryTypes.SELECT
+      }
+    );
+    return res.json(rows);
+  } catch (error) { return fail(res, error); }
+};
+
+module.exports = controller;

@@ -8,7 +8,7 @@ function readId(req) {
   const id = Number(raw);
   if (!/^\d+$/.test(String(raw)) || !Number.isInteger(id) ||
       id < 1 || id > 2147483647) {
-    throw Object.assign(new Error("Invalid dish identifier."), { status: 400 });
+    throw Object.assign(new Error("Invalid identifier."), { status: 400 });
   }
   return id;
 }
@@ -44,6 +44,55 @@ controller.getDishCategory = async (req, res) => {
     );
     return rows.length ? res.json(rows[0])
       : res.status(404).json({ message: "Record not found." });
+  } catch (error) { return fail(res, error); }
+};
+
+controller.getDishRestaurant = async (req, res) => {
+  try {
+    const id = readId(req);
+    const rows = await db.sequelize.query(
+      "SELECT r.* FROM restaurants r JOIN dishes d ON r.restaurant_id = d.restaurant_id WHERE d.dish_id = :id",
+      {
+        replacements: { id },
+        model: db.restaurants,
+        mapToModel: true,
+        type: QueryTypes.SELECT
+      }
+    );
+    return rows.length ? res.json(rows[0])
+      : res.status(404).json({ message: "Record not found." });
+  } catch (error) { return fail(res, error); }
+};
+
+controller.getDishIngredients = async (req, res) => {
+  try {
+    const id = readId(req);
+    const rows = await db.sequelize.query(
+      "SELECT i.* FROM ingredients i JOIN recipe_items ri ON i.ingredient_id = ri.ingredient_id WHERE ri.dish_id = :id ORDER BY i.ingredient_id",
+      {
+        replacements: { id },
+        model: db.ingredients,
+        mapToModel: true,
+        type: QueryTypes.SELECT
+      }
+    );
+    return res.json(rows);
+  } catch (error) { return fail(res, error); }
+};
+
+controller.getDishPrices = async (req, res) => {
+  try {
+    const id = readId(req);
+    const rows = await db.sequelize.query(
+      "SELECT p.* FROM dish_prices p WHERE p.dish_id = :id ORDER BY p.starts_at, p.price_id",
+      {
+        replacements: { id },
+        model: db.dish_prices,
+        mapToModel: true,
+        type: QueryTypes.SELECT
+      }
+    );
+    return res.json(rows);
   } catch (error) { return fail(res, error); }
 };
 
