@@ -53,4 +53,38 @@ module.exports = (db) => {
     as: "ingredient", foreignKey: "ingredient_id", targetKey: "ingredient_id",
     onDelete: "RESTRICT", onUpdate: "NO ACTION"
   });
+
+  // 4. Заказы и история статусов
+  db.customers.hasMany(db.orders, {
+    as: "orders", foreignKey: "customer_id", sourceKey: "customer_id",
+    onDelete: "RESTRICT", onUpdate: "NO ACTION"
+  });
+  db.orders.belongsTo(db.customers, {
+    as: "customer", foreignKey: "customer_id", targetKey: "customer_id",
+    onDelete: "RESTRICT", onUpdate: "NO ACTION"
+  });
+  db.restaurants.hasMany(db.orders, {
+    as: "orders", foreignKey: "restaurant_id", sourceKey: "restaurant_id",
+    onDelete: "RESTRICT", onUpdate: "NO ACTION"
+  });
+  db.orders.belongsTo(db.restaurants, {
+    as: "restaurant", foreignKey: "restaurant_id", targetKey: "restaurant_id",
+    onDelete: "RESTRICT", onUpdate: "NO ACTION"
+  });
+  db.orders.hasMany(db.status_history, {
+    as: "statusHistory", foreignKey: "order_id", sourceKey: "order_id",
+    onDelete: "RESTRICT", onUpdate: "NO ACTION"
+  });
+  db.status_history.belongsTo(db.orders, {
+    as: "order", foreignKey: "order_id", targetKey: "order_id",
+    onDelete: "RESTRICT", onUpdate: "NO ACTION"
+  });
+  db.statuses.hasMany(db.status_history, {
+    as: "history", foreignKey: "status_id", sourceKey: "status_id",
+    onDelete: "RESTRICT", onUpdate: "NO ACTION"
+  });
+  db.status_history.belongsTo(db.statuses, {
+    as: "status", foreignKey: "status_id", targetKey: "status_id",
+    onDelete: "RESTRICT", onUpdate: "NO ACTION"
+  });
 };
