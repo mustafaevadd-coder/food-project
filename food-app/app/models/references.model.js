@@ -25,4 +25,14 @@ module.exports = (db) => {
     as: "restaurant", foreignKey: "restaurant_id", targetKey: "restaurant_id",
     onDelete: "RESTRICT", onUpdate: "NO ACTION"
   });
+
+  // 2. История цен блюд
+  db.dishes.hasMany(db.dish_prices, {
+    as: "prices", foreignKey: "dish_id", sourceKey: "dish_id",
+    onDelete: "RESTRICT", onUpdate: "NO ACTION"
+  });
+  db.dish_prices.belongsTo(db.dishes, {
+    as: "dish", foreignKey: "dish_id", targetKey: "dish_id",
+    onDelete: "RESTRICT", onUpdate: "NO ACTION"
+  });
 };
