@@ -10,7 +10,7 @@ app.use(express.urlencoded({ extended: true }));
 app.get("/", (req, res) => {
   res.json({ message: "Welcome to food-app application." });
 });
-require("./app/routes/category.routes")(app);
+require("./app/routes")(app);
 const port = Number(process.env.NODE_DOCKER_PORT || 8080);
 db.sequelize.sync().then(() => {
   console.log("Synced db.");
